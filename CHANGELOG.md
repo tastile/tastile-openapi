@@ -4,6 +4,31 @@ All notable changes to the canonical OpenAPI specification are documented
 here. The version follows Semantic Versioning; a breaking change to the
 wire format is a MAJOR bump.
 
+## v4.1.0 — 2026-11-30
+
+- Wire contract from `tastile-core` `release-2-1-0` @ `b45a007c`
+  (core#587 relations presence contract via PR #611, core#607 scope
+  window / active condition via PR #609, plus the runtime read/command
+  surface merged earlier on the release line).
+- Adds 16 paths covering the runtime surface: `GET /v1/tiles/{id}` and
+  `/detail`, `PATCH`/`DELETE /v1/tiles/{id}`, tile lifecycle commands
+  (`update`, `plan`, `complete`, `defer`, `extend-phase`, `start`,
+  `memos`), `GET /v1/placements/{id}`, placement commands (`changes`,
+  `close`, `detach`), `GET /v1/executions/{id}` and `/basis`,
+  `GET /v1/change-sets/{id}`.
+- `SourceScheduleDefinitionSchema` gains optional `scope_window` and
+  `active_condition` (`uuid | null`): persisted WindowRef of a
+  LABEL_SPAN / PARENT_SPAN window and the generation-time active
+  condition (v1/02 §Source scope window, storage V1_091).
+- Source-tile command payloads document the `relations` member
+  semantics: `null` or omitted means "keep the current set", an array
+  is the authored set (core#587 / v1/14 §17).
+- Additive only: no path, method, or schema removed; `/v1/timeline`
+  relocates in document order and several descriptions are updated
+  (verified by diff against v4.0.0).
+
+MINOR — backward-compatible additions only.
+
 ## v4.0.0 — 2026-11-24
 
 - Wire contract from `tastile-core` `release-2-1-0` @ `b0d706e0` (core#558 /

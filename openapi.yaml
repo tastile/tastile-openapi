@@ -4294,6 +4294,8 @@ components:
           - 'null'
           items:
             $ref: '#/components/schemas/SourceRelationDefinitionPayloadSchema'
+          description: '`null` or omitted means "no relations"; an array is the authored
+            set.'
         schedule:
           $ref: '#/components/schemas/SourceScheduleDefinitionSchema'
         source_client_local_id:
@@ -6266,6 +6268,8 @@ components:
           - 'null'
           items:
             $ref: '#/components/schemas/SourceRelationDefinitionPayloadSchema'
+          description: '`null` or omitted means "no relations"; an array is the authored
+            set.'
         source_client_local_id:
           type:
           - string
@@ -7721,6 +7725,12 @@ components:
       - split_policy
       - priority
       properties:
+        active_condition:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Generation-time active condition (v1/02 §Source scope window).
         generation:
           $ref: '#/components/schemas/SourceGenerationSchema'
         priority:
@@ -7729,6 +7739,15 @@ components:
         required_duration_ms:
           type: integer
           format: int64
+        scope_window:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: 'Occurrence scope window (v1/02 §Source scope window): WindowRef
+            of a
+
+            persisted LABEL_SPAN / PARENT_SPAN window.'
         split_policy:
           $ref: '#/components/schemas/SplitPolicySchema'
         window:
@@ -9033,6 +9052,11 @@ components:
           - 'null'
           items:
             $ref: '#/components/schemas/SourceRelationDefinitionPayloadSchema'
+          description: 'Absent or `null` keeps the relation set authored at the current
+
+            revision; `[]` clears it explicitly; a non-empty array replaces it
+
+            (v1/14 §17-7).'
         schedule:
           $ref: '#/components/schemas/SourceScheduleDefinitionSchema'
         source_client_local_id:
