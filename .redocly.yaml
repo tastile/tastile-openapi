@@ -1,0 +1,25 @@
+# Redocly lint configuration for the frozen release-1-0-1 contract line.
+#
+# openapi.yaml on this branch is the frozen spec v3.1.0 snapshot generated
+# from tastile-core `release-1-1-0` @ 6dfb7442. That generation of the
+# core `openapi.rs` utoipa source did not emit `servers`, root-level
+# `security`, or `summary` on every operation — per-route scope is carried
+# by the `x-tastile-required-scope` extension instead. These fields were
+# only added to the generator later (tastile-openapi#27 / contract v3.8.0
+# on main), so the frozen snapshot can never satisfy the recommended
+# rules below without changing the published contract itself.
+#
+# The three rules are therefore disabled for this release line only.
+# main carries no such override: its regenerated spec satisfies the full
+# recommended ruleset.
+extends:
+  - recommended
+
+rules:
+  # Frozen contract has no `servers` entries by design of that era.
+  no-empty-servers: off
+  # 11 operations predate generator-emitted summaries.
+  operation-summary: off
+  # No security schemes existed yet; scope is expressed via
+  # `x-tastile-required-scope`.
+  security-defined: off
