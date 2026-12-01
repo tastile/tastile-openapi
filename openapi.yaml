@@ -2801,6 +2801,38 @@ paths:
             the caller cannot read
       x-tastile-required-scope: tastile.read
   /v1/windows:
+    get:
+      tags:
+      - Read
+      summary: 'List the caller''s Windows (core#645, v1/14 §18-2).  §15-4
+
+        complete-set read: a bare array, no paging surface — the
+
+        per-owner window count is small and bounded by authoring.
+
+        Optional `kind` query filter (comma-separated WindowKind
+
+        values) restricts to scope-eligible kinds for `scope_window`
+
+        pickers; each element mirrors `read_window`''s shape.'
+      operationId: list_windows
+      parameters:
+      - name: kind
+        in: query
+        description: Comma-separated WindowKind values; omit for all owned windows
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Window catalog (bare array)
+          content:
+            application/json:
+              schema: {}
+        '400':
+          description: kind filter matched no values
+        '401':
+          description: Missing or invalid auth
     post:
       tags:
       - Commands
