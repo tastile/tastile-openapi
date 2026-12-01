@@ -4,6 +4,27 @@ All notable changes to the canonical OpenAPI specification are documented
 here. The version follows Semantic Versioning; a breaking change to the
 wire format is a MAJOR bump.
 
+## v4.2.0 — 2026-12-01
+
+- Wire contract from `tastile-core` `release-2-1-0` @ `6ebf72a7`
+  (core#617 authoring/read contract via PR #639, core#607 QS-08 scope /
+  condition capability).
+- `SourceScheduleDefinitionSchema.active_condition` widens from
+  `string | null` (persisted ConditionId only) to `oneOf`
+  `null | uuid | ConditionSchema`: write payloads accept an inline
+  Condition AST which the server persists (v1/14 §18-1); reads still
+  return the persisted id only. Backward compatible — existing uuid
+  payloads are unchanged.
+- Adds 4 paths: `POST /v1/windows` (create Window, returns the
+  WindowRefId), `POST /v1/windows/{id}/rules` (append WindowRule),
+  `GET /v1/windows/{id}` and `GET /v1/conditions/{id}` read models
+  (v1/14 §18-2 canonical scope_window authoring path).
+- Additive only: no path, method, or schema removed or narrowed;
+  verified by semantic diff against v4.1.0 (4 new operations, 1 widened
+  member, supporting schemas).
+
+MINOR — backward-compatible additions only.
+
 ## v4.1.0 — 2026-11-30
 
 - Wire contract from `tastile-core` `release-2-1-0` @ `b45a007c`
