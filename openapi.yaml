@@ -354,6 +354,32 @@ paths:
           description: Missing or invalid auth
         '404':
           description: ChangeSet not found / not visible
+  /v1/conditions/{id}:
+    get:
+      tags:
+      - Read
+      summary: 'Read one persisted Condition tree.  Returns `{id, owner_kind,
+
+        owner_id, condition}`; cross-owner ids report 404 (v1/14 §8).'
+      operationId: read_condition
+      parameters:
+      - name: id
+        in: path
+        description: Condition id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Condition tree read model
+          content:
+            application/json:
+              schema: {}
+        '401':
+          description: Missing or invalid auth
+        '404':
+          description: Condition not found / not visible
   /v1/endpoints:
     get:
       tags:
@@ -2774,6 +2800,100 @@ paths:
           description: Missing `tastile.read` scope, or `owner_ids` names a subject
             the caller cannot read
       x-tastile-required-scope: tastile.read
+  /v1/windows:
+    post:
+      tags:
+      - Commands
+      summary: 'Create a Window (`domain::CreateWindowPayload`).  The response
+
+        aggregate id is the new WindowRefId.'
+      operationId: create_window
+      requestBody:
+        description: CommandRequest<CreateWindowPayload>
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWindowRequest'
+        required: true
+      responses:
+        '200':
+          description: Command response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponse'
+        '400':
+          description: Validation error
+        '401':
+          description: Missing or invalid auth
+        '409':
+          description: Stale revision or reused idempotency key
+      x-tastile-required-scope: tastile.write
+  /v1/windows/{id}:
+    get:
+      tags:
+      - Read
+      summary: 'Read one Window with its rules.  Returns the handler''s JSON
+
+        document; cross-owner ids report 404.'
+      operationId: read_window
+      parameters:
+      - name: id
+        in: path
+        description: Window id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Window read model
+          content:
+            application/json:
+              schema: {}
+        '401':
+          description: Missing or invalid auth
+        '404':
+          description: Window not found / not visible
+  /v1/windows/{id}/rules:
+    post:
+      tags:
+      - Commands
+      summary: 'Append one rule to an existing Window owned by the caller.
+
+        Cross-owner or unknown window ids report 404.'
+      operationId: add_window_rule
+      parameters:
+      - name: id
+        in: path
+        description: Window id; must equal payload.window_id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        description: CommandRequest<AddWindowRulePayload>
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddWindowRuleRequest'
+        required: true
+      responses:
+        '200':
+          description: Command response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponse'
+        '400':
+          description: Validation error or path/payload id mismatch
+        '401':
+          description: Missing or invalid auth
+        '404':
+          description: Window not found / not visible
+        '409':
+          description: Stale revision or reused idempotency key
+      x-tastile-required-scope: tastile.write
 components:
   schemas:
     AccessAuditEventSchema:
@@ -2996,6 +3116,52 @@ components:
           - integer
           - 'null'
           format: int32
+    ActiveConditionRefSchema:
+      oneOf:
+      - type: string
+        format: uuid
+      - $ref: '#/components/schemas/ConditionSchema'
+    AddWindowRulePayloadSchema:
+      type: object
+      description: '`domain::AddWindowRulePayload`.'
+      required:
+      - window_id
+      - rule
+      properties:
+        rule:
+          $ref: '#/components/schemas/WindowRuleSchema'
+        window_id:
+          type: string
+          format: uuid
+    AddWindowRuleRequest:
+      type: object
+      required:
+      - idempotency_key
+      - payload
+      properties:
+        expected_revision:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        idempotency_key:
+          type: string
+          format: uuid
+        observed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: 'Client-declared observed time (v1/14 §1-1 `observedAt`, core#560).
+
+            `occurred_at` is the deprecated wire alias; the server ignores it.'
+        occurred_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        payload:
+          $ref: '#/components/schemas/AddWindowRulePayloadSchema'
     AggregateExprSchema:
       type: object
       required:
@@ -4421,6 +4587,56 @@ components:
           description: Optional WORKSPACE owner override; must be owned by the actor.
         payload:
           $ref: '#/components/schemas/CreateTilePayloadSchema'
+    CreateWindowPayloadSchema:
+      type: object
+      description: '`domain::CreateWindowPayload`.'
+      required:
+      - kind
+      - bounds
+      - rules
+      properties:
+        bounds:
+          $ref: '#/components/schemas/SpanSchema'
+        kind:
+          type: integer
+          format: int32
+          description: 'Numeric `WindowKind` registry value (0 Calendar / 1 LabelSpan
+            /
+
+            2 ParentSpan / 3 Gap).'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/WindowRuleSchema'
+    CreateWindowRequest:
+      type: object
+      required:
+      - idempotency_key
+      - payload
+      properties:
+        expected_revision:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        idempotency_key:
+          type: string
+          format: uuid
+        observed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: 'Client-declared observed time (v1/14 §1-1 `observedAt`, core#560).
+
+            `occurred_at` is the deprecated wire alias; the server ignores it.'
+        occurred_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        payload:
+          $ref: '#/components/schemas/CreateWindowPayloadSchema'
     DateRangeSchema:
       type: object
       required:
@@ -7726,11 +7942,14 @@ components:
       - priority
       properties:
         active_condition:
-          type:
-          - string
-          - 'null'
-          format: uuid
-          description: Generation-time active condition (v1/02 §Source scope window).
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/ActiveConditionRefSchema'
+            description: 'Generation-time active condition (v1/02 §Source scope window,
+
+              v1/14 §18-1): write accepts a persisted ConditionId UUID string or an
+
+              inline Condition AST; reads return the persisted id only.'
         generation:
           $ref: '#/components/schemas/SourceGenerationSchema'
         priority:
@@ -9156,6 +9375,69 @@ components:
           format: date-time
         payload:
           $ref: '#/components/schemas/UpdateTilePayloadSchema'
+    WindowRuleSchema:
+      type: object
+      description: '`domain::WindowRule` wire shape.  Enum members stay numeric registry
+
+        values per v1/10 §2.'
+      required:
+      - id
+      - holiday_kind
+      - offset_min
+      properties:
+        date_range:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/DateRangeSchema'
+        gap_left_condition_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        gap_right_condition_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        gap_size:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/RangeI64Schema'
+        holiday_kind:
+          type: integer
+          format: int32
+          description: Numeric `HolidayKind` registry value.
+        id:
+          type: string
+          format: uuid
+        label_placement:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        offset_min:
+          type: integer
+          format: int32
+        parent_placement:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        time_end_min:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        time_start_min:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        weekday_mask:
+          type:
+          - integer
+          - 'null'
+          format: int32
   securitySchemes:
     apiTokenCookie:
       type: apiKey
