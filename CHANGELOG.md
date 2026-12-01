@@ -4,6 +4,20 @@ All notable changes to the canonical OpenAPI specification are documented
 here. The version follows Semantic Versioning; a breaking change to the
 wire format is a MAJOR bump.
 
+## v4.3.0 — 2026-12-02
+
+- Wire contract from `tastile-core` `release-2-1-0` @ `631da936`
+  (core#645 `GET /v1/windows` catalog read via PR #647; also carries
+  core#650 reflow fix PR #651 which does not touch the API surface).
+- Adds 1 path: `GET /v1/windows` — owner-scoped Window catalog list
+  read for `scope_window` picker authoring (v1/14 §18-2), with an
+  optional `kind` filter.
+- Additive only: no path, method, or schema removed or narrowed;
+  verified by diff against v4.2.0 (1 new operation, 32 added lines,
+  zero changed lines).
+
+MINOR — backward-compatible additions only.
+
 ## v4.2.0 — 2026-12-01
 
 - Wire contract from `tastile-core` `release-2-1-0` @ `6ebf72a7`
