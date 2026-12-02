@@ -6,10 +6,10 @@
 bun = "1.4.2"
 
 [tasks.skills-list]
-run = "bunx skills add rebuildup/project-init --list"
+run = "bunx skills add rebuildup/aude-skills --list"
 
 [tasks.skills-bootstrap]
-run = "bunx skills add rebuildup/project-init --skill '*' --agent claude-code --agent codex -y"
+run = "bunx skills add rebuildup/aude-skills --skill '*' --agent claude-code --agent codex -y"
 
 [tasks.skills-update]
 run = "bunx skills update -p -y"
