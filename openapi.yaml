@@ -1357,6 +1357,90 @@ paths:
         '401':
           description: Missing or invalid auth
       x-tastile-required-scope: tastile.write
+  /v1/schedule-drafts:
+    post:
+      tags:
+      - Commands
+      summary: 'Create an empty unpublished schedule composition draft owned by
+
+        the caller.  Returns the draft at revision 0.'
+      operationId: create_schedule_draft
+      responses:
+        '200':
+          description: Created schedule draft
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleDefinitionDraftSchema'
+        '401':
+          description: Missing or invalid auth
+      x-tastile-required-scope: tastile.write
+  /v1/schedule-drafts/{id}:
+    get:
+      tags:
+      - Read
+      summary: 'Read one schedule composition draft.  Cross-owner or unknown ids
+
+        report 404.'
+      operationId: get_schedule_draft
+      parameters:
+      - name: id
+        in: path
+        description: Schedule draft id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Schedule draft read model
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleDefinitionDraftSchema'
+        '401':
+          description: Missing or invalid auth
+        '404':
+          description: Draft not found / not visible
+  /v1/schedule-drafts/{id}/operations:
+    post:
+      tags:
+      - Commands
+      summary: 'Append one operation to a draft.  `expected_revision` is the
+
+        optimistic-locking precondition; a stale value reports 409.'
+      operationId: append_schedule_draft_operation
+      parameters:
+      - name: id
+        in: path
+        description: Schedule draft id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        description: AppendDraftOperationRequest
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppendDraftOperationRequestSchema'
+        required: true
+      responses:
+        '200':
+          description: Updated schedule draft
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleDefinitionDraftSchema'
+        '400':
+          description: Validation error
+        '401':
+          description: Missing or invalid auth
+        '404':
+          description: Draft not found / not visible
+        '409':
+          description: Stale expected_revision
+      x-tastile-required-scope: tastile.write
   /v1/schedule-reference-catalog:
     get:
       tags:
@@ -3573,6 +3657,20 @@ components:
           description: Optional WORKSPACE owner override; must be owned by the actor.
         payload:
           $ref: '#/components/schemas/AppendChangesPayloadSchema'
+    AppendDraftOperationRequestSchema:
+      type: object
+      description: 'Request body for `POST /v1/schedule-drafts/{id}/operations`
+
+        (`handlers::schedule_drafts::AppendDraftOperationRequest`).'
+      required:
+      - expected_revision
+      - operation
+      properties:
+        expected_revision:
+          type: integer
+          format: int64
+        operation:
+          $ref: '#/components/schemas/DraftOperationSchema'
     ArchiveTilePayloadSchema:
       type: object
       description: '`domain::command::ArchiveTilePayload`.'
@@ -4848,6 +4946,40 @@ components:
           format: date-time
         payload:
           $ref: '#/components/schemas/DetachPlacementPayloadSchema'
+    DraftOperationSchema:
+      type: object
+      description: Mirror of `domain::schedule_draft::DraftOperation`.
+      required:
+      - id
+      - kind
+      - origin
+      - state
+      properties:
+        explanation:
+          type:
+          - string
+          - 'null'
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: integer
+          format: int32
+          description: Numeric `DraftOperationKind` registry value (0 = SetBase).
+        origin:
+          type: integer
+          format: int32
+          description: Numeric `DraftOrigin` registry value (0 = Direct / 1 = Assisted).
+        set_base:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/SetBaseDraftSchema'
+        state:
+          type: integer
+          format: int32
+          description: 'Numeric `DraftOperationState` registry value
+
+            (0 = Proposed / 1 = Accepted / 2 = Rejected / 3 = Blocked).'
     EmptyPayloadSchema:
       type: object
       description: Placeholder for a command whose payload carries no fields.
@@ -7271,6 +7403,32 @@ components:
         properties:
           Choose:
             $ref: '#/components/schemas/ChooseExprSchema'
+    ScheduleDefinitionDraftSchema:
+      type: object
+      description: Mirror of `domain::schedule_draft::ScheduleDefinitionDraft`.
+      required:
+      - id
+      - owner_id
+      - revision
+      - operations
+      properties:
+        base:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/SetBaseDraftSchema'
+        id:
+          type: string
+          format: uuid
+        operations:
+          type: array
+          items:
+            $ref: '#/components/schemas/DraftOperationSchema'
+        owner_id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          format: int64
     ScheduleFlowCandidateDefinitionSchema:
       type: object
       required:
@@ -7549,6 +7707,26 @@ components:
           type:
           - string
           - 'null'
+    SetBaseDraftSchema:
+      type: object
+      description: Mirror of `domain::schedule_draft::SetBaseDraft`.
+      required:
+      - title
+      properties:
+        color:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        icon:
+          type:
+          - string
+          - 'null'
+        title:
+          type: string
     SetPlanPayloadSchema:
       type: object
       description: '`domain::command::SetPlanPayload`.  `references` / `completion`
