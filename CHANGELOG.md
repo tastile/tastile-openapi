@@ -4,6 +4,25 @@ All notable changes to the canonical OpenAPI specification are documented
 here. The version follows Semantic Versioning; a breaking change to the
 wire format is a MAJOR bump.
 
+## v4.4.0 — 2026-12-02
+
+- Wire contract from `tastile-core` `release-2-1-0` @ `95889da7`
+  (core#657 typed Window read schemas via PR #660).
+- `GET /v1/windows` and `GET /v1/windows/{id}` 200 bodies change from
+  `schema: {}` (untyped) to `array[WindowReadSchema]` /
+  `WindowReadSchema`; adds `WindowReadSchema` and
+  `WindowRuleReadSchema` (flat read row: position_no / weekday_mask /
+  time_*_min / holiday_kind / date_range_* / offset_min /
+  label_placement / parent_placement / gap_*), distinct from the
+  command write shape `WindowRuleSchema`.
+- Wire format unchanged: same paths, methods, and JSON shapes; only
+  the spec gains concrete schemas where `unknown` was emitted.
+  Verified by semantic diff against v4.3.0 (2 operations retyped, 2
+  schemas added, zero removed or narrowed).
+
+MINOR — backward-compatible; generated client types improve from
+`unknown` to concrete shapes.
+
 ## v4.3.0 — 2026-12-02
 
 - Wire contract from `tastile-core` `release-2-1-0` @ `631da936`

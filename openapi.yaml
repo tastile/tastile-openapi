@@ -2828,7 +2828,10 @@ paths:
           description: Window catalog (bare array)
           content:
             application/json:
-              schema: {}
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WindowReadSchema'
         '400':
           description: kind filter matched no values
         '401':
@@ -2882,7 +2885,8 @@ paths:
           description: Window read model
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/WindowReadSchema'
         '401':
           description: Missing or invalid auth
         '404':
@@ -9407,6 +9411,120 @@ components:
           format: date-time
         payload:
           $ref: '#/components/schemas/UpdateTilePayloadSchema'
+    WindowReadSchema:
+      type: object
+      description: '`GET /v1/windows/{id}` and `GET /v1/windows` element shape.'
+      required:
+      - id
+      - owner_id
+      - kind
+      - created_at
+      - rules
+      properties:
+        bounds_end:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        bounds_start:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: integer
+          format: int32
+          description: 'Numeric `WindowKind` registry value (0 Calendar / 1 LabelSpan
+            /
+
+            2 ParentSpan / 3 Gap).'
+        owner_id:
+          type: string
+          format: uuid
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/WindowRuleReadSchema'
+    WindowRuleReadSchema:
+      type: object
+      description: One `v1_window_rule` row as emitted by the Window read handlers.
+      required:
+      - position_no
+      - holiday_kind
+      properties:
+        date_range_end:
+          type:
+          - string
+          - 'null'
+          format: date
+        date_range_start:
+          type:
+          - string
+          - 'null'
+          format: date
+        gap_left_condition_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        gap_right_condition_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        gap_size_max_ms:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        gap_size_min_ms:
+          type:
+          - integer
+          - 'null'
+          format: int64
+        holiday_kind:
+          type: integer
+          format: int32
+          description: Numeric `HolidayKind` registry value.
+        label_placement:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        offset_min:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        parent_placement:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        position_no:
+          type: integer
+          format: int32
+        time_end_min:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        time_start_min:
+          type:
+          - integer
+          - 'null'
+          format: int32
+        weekday_mask:
+          type:
+          - integer
+          - 'null'
+          format: int32
     WindowRuleSchema:
       type: object
       description: '`domain::WindowRule` wire shape.  Enum members stay numeric registry
