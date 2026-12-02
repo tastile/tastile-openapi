@@ -4,6 +4,24 @@ All notable changes to the canonical OpenAPI specification are documented
 here. The version follows Semantic Versioning; a breaking change to the
 wire format is a MAJOR bump.
 
+## v4.5.0 — 2026-12-02
+
+- Wire contract from `tastile-core` `release-2-1-0` @ `315bb74a`
+  (core#665 schedule-drafts OpenAPI coverage via PR #666).
+- Adds 3 paths: `POST /v1/schedule-drafts`,
+  `GET /v1/schedule-drafts/{id}`,
+  `POST /v1/schedule-drafts/{id}/operations` — the schedule composition
+  draft endpoints that were mounted but undocumented (previously in
+  the router-parity `UNDOCUMENTED_BASELINE`).
+- Adds 4 schemas: `ScheduleDefinitionDraftSchema`, `SetBaseDraftSchema`,
+  `DraftOperationSchema`, `AppendDraftOperationRequestSchema`.
+- Additive only: no path, method, or schema removed or narrowed;
+  verified by semantic diff against v4.4.0 (3 new operations, 4 new
+  schemas, zero changed lines).
+
+MINOR — backward-compatible additions only. Unblocks typed client
+generation for tastile-web#188.
+
 ## v4.4.0 — 2026-12-02
 
 - Wire contract from `tastile-core` `release-2-1-0` @ `95889da7`
